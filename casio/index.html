@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Casio-Style Calculator & Clock</title>
+  <style>
+    :root{
+      --bg:#0d0f13;
+      --bezel:#1b1f2a;
+      --bezel-dark:#10131a;
+      --accent:#00ffd0;
+      --accent-2:#54ff9f;
+      --screen:#0a1416;
+      --screen-glass:#0c2226;
+      --led:#ff4040;
+      --text:#e7f5ff;
+      --btn:#202634;
+      --btn-hover:#2a3245;
+      --op:#33415c;
+      --op-hover:#415279;
+      --eq:#00c2ff;
+      --shadow: 0 12px 28px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.06);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; display:grid; place-items:center; background:radial-gradient(1200px 600px at 50% -20%, #1c2435 0%, #0a0d12 60%, #07090c 100%);
+      color:var(--text); font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial;
+      letter-spacing:.2px;
+    }
+
+    .casio{
+      width:min(360px, 92vw); border-radius:24px; padding:18px 16px 14px; position:relative;
+      background:linear-gradient(180deg, var(--bezel) 0%, var(--bezel-dark) 100%);
+      box-shadow: var(--shadow);
+    }
+    .casio:before, .casio:after{
+      content:""; position:absolute; inset:-6px; border-radius:28px; pointer-events:none;
+      background:linear-gradient(135deg, rgba(255,255,255,.14), rgba(255,255,255,0) 30%, rgba(0,0,0,.5) 70%, rgba(255,255,255,.12));
+      filter: blur(2px); z-index:-1;
+    }
+
+    .brand{
+      display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; font-weight:700; text-transform:uppercase; font-size:14px;
+      letter-spacing:2px; color:#e9f7ff;
+    }
+    .brand .led{ width:10px; height:10px; border-radius:50%; background:radial-gradient(circle at 35% 35%, #fff 0 15%, var(--led) 20% 60%, #5c0000 70%);
+      box-shadow:0 0 12px rgba(255,64,64,.55);
+      animation: blink 2s infinite;
+    }
+    @keyframes blink{ 0%,80%,100%{opacity:.85} 85%{opacity:.3} 90%{opacity:.85} }
+
+    .screen{
+      background:linear-gradient(180deg, #0b1b1e 0%, #0a1215 60%);
+      border-radius:14px; padding:14px 12px; box-shadow: inset 0 2px 12px rgba(0,0,0,.8), inset 0 0 0 1px rgba(255,255,255,.06);
+      position:relative; overflow:hidden;
+    }
+    .screen:after{
+      content:""; position:absolute; inset:0; background:linear-gradient(120deg, transparent 0%, rgba(255,255,255,.05) 25%, transparent 28%);
+      pointer-events:none;
+    }
+    .lcd-top{
+      display:flex; justify-content:space-between; align-items:center; font-size:12px; opacity:.8; color:#b9ffef; margin-bottom:8px;
+    }
+    .time{ font-family: "Consolas", "SFMono-Regular", ui-monospace, Menlo, Monaco, monospace; font-weight:600; }
+    .mode{ font-size:11px; letter-spacing:1px; }
+
+    .display{
+      height:64px; display:flex; align-items:flex-end; justify-content:flex-end;
+      font-family: "Consolas", ui-monospace, Menlo, monospace; color:#9cfadf;
+      font-size:34px; line-height:1; word-break:break-all;
+      text-shadow:0 0 10px rgba(0,255,208,.18);
+    }
+
+    .badges{
+      display:flex; gap:8px; margin-top:6px; font-size:10px; text-transform:uppercase; letter-spacing:1px; opacity:.75;
+    }
+    .badge{ padding:2px 8px; border-radius:999px; background:linear-gradient(180deg, rgba(0,255,208,.12), rgba(0,255,208,.02)); border:1px solid rgba(0,255,208,.25); color:#9cffef; }
+
+    .keys{ margin-top:14px; display:grid; grid-template-columns: repeat(4, 1fr); gap:10px; }
+    button.key{
+      border:none; outline:none; border-radius:14px; padding:14px 10px; font-weight:700; font-size:16px; letter-spacing:.5px;
+      background:linear-gradient(180deg, var(--btn) 0%, #171c28 100%);
+      color:#eaf7ff; box-shadow: 0 8px 16px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.06);
+      transition: transform .02s ease, background .2s ease; cursor:pointer;
+    }
+    button.key:hover{ background:var(--btn-hover); }
+    button.key:active{ transform: translateY(1px); }
+
+    .op{ background:linear-gradient(180deg, var(--op) 0%, #293348 100%); }
+    .op:hover{ background:var(--op-hover); }
+    .eq{ background:linear-gradient(180deg, #0087e6, #0065ab); color:white; box-shadow: 0 8px 16px rgba(0,101,171,.45), inset 0 1px 0 rgba(255,255,255,.15); }
+
+    .span-2{ grid-column: span 2; }
+
+    .footer{
+      margin-top:14px; display:flex; justify-content:space-between; align-items:center; font-size:11px; opacity:.8; color:#bde7ff;
+    }
+    .switches{ display:flex; gap:10px; }
+    .switch{
+      padding:6px 10px; border-radius:10px; background:linear-gradient(180deg, #1b2130, #141a24); border:1px solid rgba(255,255,255,.06);
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.08); font-weight:600; letter-spacing:.5px;
+    }
+    .credit{ opacity:.6 }
+
+    /* small screens */
+    @media (max-width:360px){ .display{ font-size:28px } }
+  </style>
+</head>
+<body>
+  <div class="casio" role="application" aria-label="Casio-style calculator and clock">
+    <div class="brand">
+      <span>CASIO</span>
+      <div class="led" aria-hidden="true"></div>
+    </div>
+
+    <div class="screen" aria-live="polite">
+      <div class="lcd-top">
+        <span class="time" id="clock">--:--:--</span>
+        <span class="mode" id="mode">CALC</span>
+      </div>
+      <div class="display" id="display" aria-label="Calculator display">0</div>
+      <div class="badges">
+        <span class="badge">Dual Time</span>
+        <span class="badge">8-Digit</span>
+        <span class="badge">Water Resist</span>
+      </div>
+    </div>
+
+    <div class="keys" id="keys" aria-label="Calculator keypad">
+      <button class="key op" data-act="clear" aria-label="All Clear">AC</button>
+      <button class="key op" data-act="del" aria-label="Delete">DEL</button>
+      <button class="key op" data-val="%">%</button>
+      <button class="key op" data-val="/">÷</button>
+
+      <button class="key" data-val="7">7</button>
+      <button class="key" data-val="8">8</button>
+      <button class="key" data-val="9">9</button>
+      <button class="key op" data-val="*">×</button>
+
+      <button class="key" data-val="4">4</button>
+      <button class="key" data-val="5">5</button>
+      <button class="key" data-val="6">6</button>
+      <button class="key op" data-val="-">−</button>
+
+      <button class="key" data-val="1">1</button>
+      <button class="key" data-val="2">2</button>
+      <button class="key" data-val="3">3</button>
+      <button class="key op" data-val="+">+</button>
+
+      <button class="key" data-val="0" style="grid-column: span 2;">0</button>
+      <button class="key" data-val=".">.</button>
+      <button class="key eq" data-act="eq" aria-label="Equals">=</button>
+    </div>
+
+    <div class="footer">
+      <div class="switches">
+        <span class="switch" id="calcMode">CALC</span>
+        <span class="switch" id="clockMode">CLOCK</span>
+      </div>
+      <span class="credit">demo • vanilla JS</span>
+    </div>
+  </div>
+
+  <script>
+    // Clock
+    const clockEl = document.getElementById('clock');
+    const modeEl = document.getElementById('mode');
+    function two(n){return n.toString().padStart(2,'0')}
+    function tick(){
+      const d=new Date();
+      const t=`${two(d.getHours())}:${two(d.getMinutes())}:${two(d.getSeconds())}`;
+      clockEl.textContent=t;
+    }
+    tick();
+    setInterval(tick,1000);
+
+    // Calculator logic
+    const disp = document.getElementById('display');
+    const keys = document.getElementById('keys');
+    let expr = '0';
+
+    function render(){ disp.textContent = expr; }
+    function setExpr(v){ expr = v; render(); }
+
+    function insert(val){
+      if(expr === '0' && /[0-9.]/.test(val)) expr = '';
+      // prevent multiple decimals in a number group
+      if(val === '.'){
+        const parts = expr.split(/[^0-9.]/);
+        const last = parts[parts.length-1];
+        if(last.includes('.')) return; // skip
+      }
+      expr += val; render();
+    }
+
+    function sanitize(s){
+      // Only allow digits, + - * / % . ( ) whitespace
+      if(!/^[-+*/%(). 0-9]+$/.test(s)) throw new Error('Invalid input');
+      return s;
+    }
+
+    function calc(){
+      try{
+        const clean = sanitize(expr.replace(/÷/g,'/').replace(/×/g,'*'));
+        // Avoid trailing operators
+        if(/[+\-*/%.]$/.test(clean)){
+          // trim trailing operator
+          const trimmed = clean.replace(/[+\-*/%.]+$/,'');
+          if(trimmed === '') return;
+          const out = Function(`"use strict"; return (${trimmed})`)();
+          setExpr(String(out));
+          return;
+        }
+        const out = Function(`"use strict"; return (${clean})`)();
+        setExpr(String(out));
+      }catch(e){ setExpr('Error'); setTimeout(()=> setExpr('0'), 900); }
+    }
+
+    keys.addEventListener('click', (e)=>{
+      const btn = e.target.closest('button');
+      if(!btn) return;
+      const val = btn.getAttribute('data-val');
+      const act = btn.getAttribute('data-act');
+      if(val){ insert(val); return; }
+      if(act === 'clear'){ setExpr('0'); return; }
+      if(act === 'del'){
+        if(expr.length <= 1){ setExpr('0'); return; }
+        setExpr(expr.slice(0,-1)); return;
+      }
+      if(act === 'eq'){ calc(); return; }
+    });
+
+    // Keyboard support
+    const keymap = {
+      'Enter':'=','=':'=','Backspace':'DEL','Delete':'AC'
+    };
+    window.addEventListener('keydown', (e)=>{
+      const k = e.key;
+      if(/[0-9+\-*/%.()]/.test(k)) insert(k);
+      else if(k==='Enter' || k==='=') calc();
+      else if(k==='Backspace'){
+        if(expr.length <= 1) setExpr('0'); else setExpr(expr.slice(0,-1));
+      } else if(k==='Delete') setExpr('0');
+    });
+
+    // Mode labels (purely cosmetic here)
+    document.getElementById('calcMode').addEventListener('click',()=>{ modeEl.textContent='CALC'; });
+    document.getElementById('clockMode').addEventListener('click',()=>{ modeEl.textContent='CLOCK'; });
+  </script>
+</body>
+</html>
